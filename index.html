@@ -7,57 +7,57 @@
   <title>時間割</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f5f5f5;
       --surface: #ffffff;
-      --surface-subtle: #f1f3f6;
-      --line: #e2e6ec;
-      --line-strong: #18181b;
-      --text: #18181b;
-      --muted: #64748b;
-      --faint: #94a3b8;
-      --today: #2563eb;
+      --surface-subtle: #ebebeb;
+      --line: #d4d4d4;
+      --line-strong: #111111;
+      --text: #111111;
+      --muted: #595959;
+      --faint: #8c8c8c;
+      --today: #1d4ed8;
       --today-tint: #eff6ff;
       --today-selected: #dbeafe;
       --today-line: #93c5fd;
-      --selected-tint: #f1f5f9;
-      --due-today: #dc2626;
+      --selected-tint: #e5e5e5;
+      --due-today: #b91c1c;
       --due-today-tint: #fef2f2;
       --due-today-line: #fca5a5;
-      --due-tomorrow: #d97706;
+      --due-tomorrow: #b45309;
       --due-tomorrow-tint: #fffbeb;
       --due-tomorrow-line: #fcd34d;
-      --changed: #d97706;
+      --changed: #b45309;
       --changed-tint: #fffbeb;
-      --note: #16a34a;
+      --note: #15803d;
       --note-tint: #f0fdf4;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 0px;
     }
 
     :root[data-theme="dark"] {
-      --bg: #0b0f17;
-      --surface: #121824;
-      --surface-subtle: #182030;
-      --line: #232d40;
-      --line-strong: #f1f5f9;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --faint: #64748b;
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-subtle: #141414;
+      --line: #262626;
+      --line-strong: #f5f5f5;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --faint: #666666;
       --today: #60a5fa;
-      --today-tint: rgba(59, 130, 246, 0.16);
-      --today-selected: rgba(59, 130, 246, 0.28);
-      --today-line: rgba(96, 165, 250, 0.45);
-      --selected-tint: rgba(148, 163, 184, 0.12);
+      --today-tint: rgba(59, 130, 246, 0.14);
+      --today-selected: rgba(59, 130, 246, 0.25);
+      --today-line: rgba(96, 165, 250, 0.5);
+      --selected-tint: #1a1a1a;
       --due-today: #f87171;
-      --due-today-tint: rgba(239, 68, 68, 0.16);
-      --due-today-line: rgba(248, 113, 113, 0.45);
+      --due-today-tint: rgba(220, 38, 38, 0.16);
+      --due-today-line: rgba(248, 113, 113, 0.5);
       --due-tomorrow: #fbbf24;
-      --due-tomorrow-tint: rgba(245, 158, 11, 0.16);
-      --due-tomorrow-line: rgba(251, 191, 36, 0.45);
+      --due-tomorrow-tint: rgba(217, 119, 6, 0.16);
+      --due-tomorrow-line: rgba(251, 191, 36, 0.5);
       --changed: #fbbf24;
-      --changed-tint: rgba(245, 158, 11, 0.14);
+      --changed-tint: rgba(217, 119, 6, 0.14);
       --note: #4ade80;
-      --note-tint: rgba(74, 222, 128, 0.14);
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --note-tint: rgba(22, 163, 74, 0.14);
+      --radius: 0px;
     }
 
     * {
@@ -75,9 +75,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(44px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
-      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
 
     .wrap {
@@ -91,15 +90,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px 14px;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.02em;
     }
 
     .clock {
@@ -118,7 +117,7 @@
       background: var(--due-today-tint);
       color: var(--due-today);
       font-size: 13px;
-      border-radius: 8px;
+      border-radius: var(--radius);
     }
 
     .error-banner strong {
@@ -130,16 +129,16 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
+      gap: 6px;
+      margin-bottom: 16px;
     }
 
     .bar button {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 12px;
+      border-radius: var(--radius);
+      padding: 6px 11px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -147,8 +146,6 @@
       display: inline-flex;
       align-items: center;
       touch-action: manipulation;
-      box-shadow: var(--shadow);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .bar button:hover {
@@ -160,13 +157,23 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 5px 10px;
+      border-radius: var(--radius);
+      padding: 5px 8px;
       font-size: 13px;
       font-family: inherit;
       min-height: 34px;
       font-variant-numeric: tabular-nums;
-      box-shadow: var(--shadow);
+    }
+
+    .bar input[type="date"]:hover,
+    .bar input[type="date"]:focus {
+      border-color: var(--line-strong);
+      outline: none;
+    }
+
+    .theme-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px !important;
     }
 
     .status {
@@ -183,7 +190,6 @@
       display: none;
       border-bottom: 1px solid var(--line);
       margin-bottom: 16px;
-      gap: 4px;
     }
 
     .tab {
@@ -196,6 +202,7 @@
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
+      border-radius: var(--radius);
     }
 
     .tab.active {
@@ -220,7 +227,7 @@
       align-items: center;
       justify-content: space-between;
       min-height: 36px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .day-title-wrap {
@@ -245,9 +252,9 @@
       color: var(--today);
       background: var(--today-tint);
       border: 1px solid var(--today-line);
-      border-radius: 999px;
-      padding: 1px 8px;
-      line-height: 1.5;
+      border-radius: var(--radius);
+      padding: 1px 7px;
+      line-height: 1.45;
       white-space: nowrap;
     }
 
@@ -262,7 +269,7 @@
       height: 32px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: var(--radius);
       color: var(--text);
       font-size: 15px;
       cursor: pointer;
@@ -270,9 +277,9 @@
 
     .notice {
       font-size: 12px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-left: 2px solid var(--line-strong);
-      border-radius: 6px;
+      border-radius: var(--radius);
       margin-bottom: 10px;
       display: none;
     }
@@ -295,7 +302,7 @@
       font-weight: 600;
       padding: 18px 12px;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: var(--radius);
       background: var(--surface);
       display: none;
     }
@@ -304,15 +311,13 @@
       list-style: none;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius);
     }
 
     .periods li {
       border-bottom: 1px solid var(--line);
-      padding: 10px 12px;
-      min-height: 42px;
+      padding: 9px 12px;
+      min-height: 40px;
     }
 
     .periods li:last-child {
@@ -360,7 +365,7 @@
       justify-content: space-between;
       gap: 8px;
       min-height: 36px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .week-nav {
@@ -370,11 +375,11 @@
     }
 
     .week-arrow-btn {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: var(--radius);
       color: var(--text);
       font-size: 14px;
       line-height: 1;
@@ -382,7 +387,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: var(--shadow);
     }
 
     .week-arrow-btn:hover {
@@ -401,14 +405,14 @@
 
     .mode-switch {
       display: none;
-      gap: 4px;
+      gap: 2px;
     }
 
     .mode-btn {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 4px 9px;
+      border-radius: var(--radius);
+      padding: 3px 8px;
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
@@ -425,9 +429,8 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: var(--radius);
       background: var(--surface);
-      box-shadow: var(--shadow);
     }
 
     table.week {
@@ -441,6 +444,7 @@
     .week th,
     .week td {
       border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
       padding: 6px 4px;
       text-align: center;
       font-size: 12px;
@@ -448,7 +452,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      height: 38px;
+      height: 36px;
+    }
+
+    .week th:last-child,
+    .week td:last-child {
+      border-right: none;
     }
 
     .week tbody tr:last-child td {
@@ -456,8 +465,10 @@
     }
 
     .week th {
-      height: 54px;
+      height: 60px;
+      padding: 4px 2px;
       background: var(--surface-subtle);
+      vertical-align: middle;
     }
 
     .week th.p-col,
@@ -473,11 +484,28 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .week th.d-col small {
+    .th-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      line-height: 1.2;
+      gap: 2px;
+    }
+
+    .th-date-label {
       display: block;
       font-size: 10px;
       font-weight: 400;
       color: var(--muted);
+    }
+
+    .th-due-slot {
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .week th.is-today {
@@ -486,7 +514,7 @@
       box-shadow: inset 0 2px 0 var(--today);
     }
 
-    .week th.is-today small {
+    .week th.is-today .th-date-label {
       color: var(--today);
       font-weight: 600;
     }
@@ -525,17 +553,17 @@
     .due-jump-btn {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      margin-top: 2px;
-      padding: 0 6px;
-      border-radius: 999px;
+      justify-content: center;
+      height: 15px;
+      padding: 0 5px;
+      border-radius: var(--radius);
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
       cursor: pointer;
-      line-height: 1.35;
+      line-height: 1;
       white-space: nowrap;
     }
 
@@ -555,10 +583,8 @@
       display: none;
       flex-direction: column;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
+      border-radius: var(--radius);
       background: var(--surface);
-      box-shadow: var(--shadow);
     }
 
     .day-card {
@@ -594,6 +620,7 @@
       margin-bottom: 6px;
       cursor: pointer;
       font-variant-numeric: tabular-nums;
+      min-height: 20px;
     }
 
     .day-card-meta {
@@ -685,10 +712,8 @@
     .due-box-wrap {
       position: relative;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: var(--radius);
       background: var(--surface);
-      box-shadow: var(--shadow);
-      overflow: hidden;
     }
 
     .due-list {
@@ -734,6 +759,7 @@
       height: 16px;
       accent-color: var(--today);
       cursor: pointer;
+      border-radius: var(--radius);
       flex-shrink: 0;
     }
 
@@ -758,7 +784,7 @@
       font-size: 10px;
       font-weight: 700;
       padding: 1px 6px;
-      border-radius: 999px;
+      border-radius: var(--radius);
       border: 1px solid var(--line);
       background: var(--surface);
     }
@@ -777,7 +803,7 @@
       font-size: 10px;
       font-weight: 600;
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: var(--radius);
       border: 1px solid var(--line);
       color: var(--muted);
       background: var(--surface-subtle);
@@ -806,12 +832,12 @@
       bottom: 0;
       justify-content: flex-end;
       padding: 6px 12px;
-      background: linear-gradient(to top, var(--surface) 72%, rgba(255, 255, 255, 0));
+      background: linear-gradient(to top, var(--surface) 75%, rgba(255, 255, 255, 0));
       pointer-events: none;
     }
 
     :root[data-theme="dark"] .due-more-hint {
-      background: linear-gradient(to top, var(--surface) 72%, rgba(18, 24, 36, 0));
+      background: linear-gradient(to top, var(--surface) 75%, rgba(10, 10, 10, 0));
     }
 
     .due-more-hint.visible {
@@ -824,7 +850,7 @@
       color: var(--muted);
       background: var(--surface-subtle);
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: var(--radius);
       padding: 2px 9px;
     }
 
@@ -896,6 +922,7 @@
       <button type="button" id="btn-today">今日</button>
       <button type="button" id="btn-tomorrow">明日</button>
       <input type="date" id="date-picker" aria-label="日付選択">
+      <button type="button" class="theme-btn" id="btn-theme" title="ダークモード切替（auto / dark / light）">theme: auto</button>
       <span class="status" id="source-status">loading</span>
     </div>
 
@@ -984,11 +1011,14 @@
       const DARK_HOURS = { start: 18, end: 6 };
       const AUTO_REFRESH_MS = 60000;
       const DONE_STORAGE_KEY = "timetable_due_done_v1";
+      const THEME_STORAGE_KEY = "timetable_theme_mode_v1";
+      const THEME_CYCLE = ["auto", "dark", "light"];
 
       let scheduleData = { base: {}, overrides: {} };
       let noteData = { targetDate: "", isAutoNextDay: true, periods: {}, general: "" };
       let dueItems = [];
       let doneMap = loadDoneMap();
+      let themeMode = loadThemeMode();
       let selectedDate = startOfDay(new Date());
       let lastRawSnapshot = "";
       let isFetchingData = false;
@@ -1004,6 +1034,7 @@
       const btnNext = document.getElementById("btn-next");
       const btnPrevWeek = document.getElementById("btn-prev-week");
       const btnNextWeek = document.getElementById("btn-next-week");
+      const btnTheme = document.getElementById("btn-theme");
       const datePicker = document.getElementById("date-picker");
       const sourceStatus = document.getElementById("source-status");
       const dayHeading = document.getElementById("day-heading");
@@ -1039,6 +1070,23 @@
         }
       }
 
+      function loadThemeMode() {
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE_KEY);
+          return THEME_CYCLE.includes(saved) ? saved : "auto";
+        } catch {
+          return "auto";
+        }
+      }
+
+      function saveThemeMode(mode) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, mode);
+        } catch {
+          // ストレージ制限時は無視
+        }
+      }
+
       function getSubmissionKey(item) {
         return `${item.dueDate}|${item.type}|${item.title}|${item.memo}`;
       }
@@ -1052,9 +1100,25 @@
       }
 
       function applyTheme(now = new Date()) {
-        const systemDark = Boolean(darkMediaQuery && darkMediaQuery.matches);
-        const timeDark = isScheduledDarkHour(now);
-        rootEl.dataset.theme = (systemDark || timeDark) ? "dark" : "light";
+        let isDark = false;
+        if (themeMode === "dark") {
+          isDark = true;
+        } else if (themeMode === "light") {
+          isDark = false;
+        } else {
+          const systemDark = Boolean(darkMediaQuery && darkMediaQuery.matches);
+          const timeDark = isScheduledDarkHour(now);
+          isDark = systemDark || timeDark;
+        }
+        rootEl.dataset.theme = isDark ? "dark" : "light";
+        btnTheme.textContent = `theme: ${themeMode}`;
+      }
+
+      function cycleThemeMode() {
+        const idx = THEME_CYCLE.indexOf(themeMode);
+        themeMode = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+        saveThemeMode(themeMode);
+        applyTheme(new Date());
       }
 
       function normalizeSubject(name) {
@@ -1325,7 +1389,7 @@
         btn.type = "button";
         btn.className = `due-jump-btn ${tone}`;
         btn.title = `提出物 ${count}件（クリックで提出物一覧へ）`;
-        btn.textContent = `提出物 ${count}`;
+        btn.textContent = `提出 ${count}`;
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           jumpToSubmissions();
@@ -1352,16 +1416,24 @@
             d.iso === selISO ? "selected" : ""
           ].filter(Boolean).join(" ");
           const todayMark = d.iso === todayISO ? " · 今日" : "";
-          return `<th class="${cls}" data-iso="${d.iso}">${d.weekday}${todayMark}<small>${d.date.getMonth() + 1}/${d.date.getDate()}</small></th>`;
+          return (
+            `<th class="${cls}" data-iso="${d.iso}">` +
+              `<div class="th-inner">` +
+                `<span>${d.weekday}${todayMark}</span>` +
+                `<span class="th-date-label">${d.date.getMonth() + 1}/${d.date.getDate()}</span>` +
+                `<span class="th-due-slot"></span>` +
+              `</div>` +
+            `</th>`
+          );
         }).join("");
 
         weekThead.querySelectorAll("th.d-col").forEach((th) => {
           const iso = th.dataset.iso;
           th.addEventListener("click", () => setSelectedDate(parseISO(iso)));
           const cnt = dueByDate[iso] || 0;
-          if (cnt > 0) {
-            th.appendChild(document.createElement("br"));
-            th.appendChild(buildDueJumpButton(iso, cnt, todayISO, tomorrowISO));
+          const slot = th.querySelector(".th-due-slot");
+          if (slot && cnt > 0) {
+            slot.appendChild(buildDueJumpButton(iso, cnt, todayISO, tomorrowISO));
           }
         });
 
@@ -1602,6 +1674,7 @@
       btnNext.addEventListener("click", () => setSelectedDate(addDays(selectedDate, 1)));
       btnPrevWeek.addEventListener("click", () => setSelectedDate(addDays(selectedDate, -7)));
       btnNextWeek.addEventListener("click", () => setSelectedDate(addDays(selectedDate, 7)));
+      btnTheme.addEventListener("click", cycleThemeMode);
       datePicker.addEventListener("change", () => setSelectedDate(parseISO(datePicker.value)));
       dueList.addEventListener("scroll", updateDueMoreHint, { passive: true });
       window.addEventListener("resize", updateDueMoreHint, { passive: true });
