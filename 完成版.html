@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>時間割</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --line: #e5e7eb;
+      --line-strong: #111827;
+      --text: #111827;
+      --muted: #6b7280;
+      --today: #1d4ed8;
+      --today-tint: #eff6ff;
+      --today-line: #93c5fd;
+      --due-today: #b91c1c;
+      --due-today-tint: #fef2f2;
+      --due-today-line: #fca5a5;
+      --due-tomorrow: #b45309;
+      --due-tomorrow-tint: #fffbeb;
+      --due-tomorrow-line: #fcd34d;
+      --changed: #b45309;
+      --changed-tint: #fffbeb;
+      --off: #991b1b;
+      --note: #15803d;
+      --note-tint: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .head-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .head-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .clock {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--due-today-line);
+      border-left: 3px solid var(--due-today);
+      background: var(--due-today-tint);
+      color: var(--due-today);
+      font-size: 13px;
+      border-radius: 6px;
+    }
+
+    .error-banner strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .bar button {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      touch-action: manipulation;
+    }
+
+    .bar button:hover {
+      border-color: var(--line-strong);
+    }
+
+    .bar input[type="date"] {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-family: inherit;
+      min-height: 34px;
+    }
+
+    .status {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: none;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      flex: 1;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--line-strong);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .day-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .today-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--today);
+      background: var(--today-tint);
+      border: 1px solid var(--today-line);
+      border-radius: 999px;
+      padding: 1px 8px;
+      line-height: 1.5;
+    }
+
+    .step-btns {
+      display: none;
+      gap: 4px;
+    }
+
+    .step-btns button {
+      width: 32px;
+      height: 32px;
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .notice {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-left: 2px solid var(--line-strong);
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .notice.memo {
+      border-left-color: var(--changed);
+      color: var(--changed);
+      background: var(--changed-tint);
+    }
+
+    .notice.memo.off {
+      border-left-color: var(--off);
+      color: var(--off);
+      background: #fef2f2;
+    }
+
+    .notice.note {
+      border-left-color: var(--note);
+      color: var(--note);
+      background: var(--note-tint);
+    }
+
+    .empty-msg {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+      display: none;
+    }
+
+    .periods {
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .periods li {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 2px;
+    }
+
+    .period-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .period-num {
+      width: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .period-name {
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .period-tag {
+      font-size: 11px;
+      color: var(--changed);
+    }
+
+    .period-note {
+      margin-top: 4px;
+      margin-left: 28px;
+      font-size: 12px;
+      color: var(--note);
+    }
+
+    .week-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .week-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: none;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      color: var(--text);
+      border-color: var(--line);
+      background: var(--surface);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.week {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 540px;
+      background: var(--surface);
+    }
+
+    .week th,
+    .week td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12px;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .week th.p-col,
+    .week td.p-col {
+      width: 34px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .week th.d-col {
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .week th.d-col small {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .week th.is-today {
+      background: var(--today-tint);
+      color: var(--today);
+      box-shadow: inset 0 2px 0 var(--today);
+    }
+
+    .week th.is-today small {
+      color: var(--today);
+      font-weight: 600;
+    }
+
+    .week th.selected {
+      border-bottom: 2px solid var(--line-strong);
+    }
+
+    .week td.is-today {
+      background: rgba(239, 246, 255, 0.55);
+    }
+
+    .week td.selected {
+      background: #f3f4f6;
+    }
+
+    .week td.is-today.selected {
+      background: #dbeafe;
+    }
+
+    .week td.changed {
+      color: var(--changed);
+      font-weight: 600;
+    }
+
+    .week td.off {
+      color: var(--off);
+      font-size: 11px;
+    }
+
+    .week td.empty {
+      color: #d1d5db;
+    }
+
+    .dot-chg {
+      color: var(--changed);
+      font-size: 10px;
+      margin-left: 1px;
+    }
+
+    .dot-note {
+      color: var(--note);
+      font-size: 10px;
+      margin-left: 1px;
+    }
+
+    .due-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-top: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .due-jump-btn.due-today {
+      background: var(--due-today-tint);
+      color: var(--due-today);
+      border-color: var(--due-today-line);
+    }
+
+    .due-jump-btn.due-tomorrow {
+      background: var(--due-tomorrow-tint);
+      color: var(--due-tomorrow);
+      border-color: var(--due-tomorrow-line);
+    }
+
+    .cards {
+      display: none;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+
+    .day-card {
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .day-card.is-today {
+      background: var(--today-tint);
+      border-left: 3px solid var(--today);
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .day-card.selected {
+      background: #f3f4f6;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .day-card.is-today.selected {
+      background: #dbeafe;
+      border-left: 3px solid var(--today);
+    }
+
+    .day-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .day-card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 12px;
+    }
+
+    .chip.changed {
+      color: var(--changed);
+      font-weight: 600;
+    }
+
+    .chip.off {
+      color: var(--off);
+    }
+
+    .foot-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    .foot-today {
+      color: var(--today);
+      font-weight: 600;
+    }
+
+    .foot-due-today {
+      color: var(--due-today);
+      font-weight: 600;
+    }
+
+    .foot-due-tomorrow {
+      color: var(--due-tomorrow);
+      font-weight: 600;
+    }
+
+    .due-section {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .due-section.flash {
+      animation: dueFlash 1.2s ease;
+    }
+
+    @keyframes dueFlash {
+      0% { background: rgba(29, 78, 216, 0.08); }
+      100% { background: transparent; }
+    }
+
+    .due-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .due-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .due-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .due-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .due-list {
+      list-style: none;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .due-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .due-item.due-today {
+      background: var(--due-today-tint);
+      border-left: 3px solid var(--due-today);
+    }
+
+    .due-item.due-tomorrow {
+      background: var(--due-tomorrow-tint);
+      border-left: 3px solid var(--due-tomorrow);
+    }
+
+    .due-date {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 82px;
+    }
+
+    .due-item.due-today .due-date {
+      color: var(--due-today);
+      font-weight: 700;
+    }
+
+    .due-item.due-tomorrow .due-date {
+      color: var(--due-tomorrow);
+      font-weight: 700;
+    }
+
+    .due-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .due-item.due-today .due-badge {
+      color: var(--due-today);
+      border-color: var(--due-today-line);
+      background: #ffffff;
+    }
+
+    .due-item.due-tomorrow .due-badge {
+      color: var(--due-tomorrow);
+      border-color: var(--due-tomorrow-line);
+      background: #ffffff;
+    }
+
+    .due-type {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: #ffffff;
+    }
+
+    .due-name {
+      font-weight: 600;
+      flex: 1 1 180px;
+    }
+
+    .due-memo {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .due-empty {
+      padding: 16px 10px;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .tabs {
+        display: flex;
+      }
+
+      .step-btns {
+        display: flex;
+      }
+
+      .mode-switch {
+        display: inline-flex;
+      }
+
+      .status {
+        width: 100%;
+        margin-left: 0;
+        order: 99;
+      }
+
+      .grid[data-view="day"] .week-col {
+        display: none;
+      }
+
+      .grid[data-view="week"] .day-col {
+        display: none;
+      }
+
+      .grid[data-view="week"][data-mode="cards"] .table-scroll {
+        display: none;
+      }
+
+      .grid[data-view="week"][data-mode="cards"] .cards {
+        display: flex;
+      }
+
+      .grid[data-view="week"][data-mode="table"] .table-scroll {
+        display: block;
+      }
+
+      .grid[data-view="week"][data-mode="table"] .cards {
+        display: none;
+      }
+
+      .due-section {
+        margin-top: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="head-left">
+        <span class="title">時間割</span>
+      </div>
+      <div class="head-right">
+        <span class="clock" id="clock">-</span>
+        <span>月〜土 / 閲覧専用</span>
+      </div>
+    </header>
+
+    <div class="error-banner" id="error-banner" role="alert"></div>
+
+    <div class="bar">
+      <button type="button" id="btn-today">今日</button>
+      <button type="button" id="btn-tomorrow">明日</button>
+      <input type="date" id="date-picker" aria-label="日付選択">
+      <span class="status" id="source-status">読込中...</span>
+    </div>
+
+    <nav class="tabs" aria-label="表示切替">
+      <button type="button" class="tab active" data-tab="day">日別</button>
+      <button type="button" class="tab" data-tab="week">週間</button>
+    </nav>
+
+    <div class="grid" id="grid" data-view="day" data-mode="cards">
+      <section class="day-col" aria-label="選択日の時間割">
+        <div class="day-top">
+          <div class="day-title-wrap">
+            <h1 class="day-title" id="day-heading">-</h1>
+            <span class="today-pill" id="day-today-badge" hidden>今日</span>
+          </div>
+          <div class="step-btns">
+            <button type="button" id="btn-prev" aria-label="前日">‹</button>
+            <button type="button" id="btn-next" aria-label="翌日">›</button>
+          </div>
+        </div>
+        <div class="notice memo" id="day-memo"></div>
+        <div class="notice note" id="day-note"></div>
+        <div class="empty-msg" id="day-reason"></div>
+        <ol class="periods" id="period-list"></ol>
+      </section>
+
+      <section class="week-col" aria-label="週間時間割">
+        <div class="week-head">
+          <h2 class="week-title" id="week-title">月〜土</h2>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" data-mode-btn="cards">カード</button>
+            <button type="button" class="mode-btn" data-mode-btn="table">表</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="week">
+            <thead><tr id="week-thead"></tr></thead>
+            <tbody id="week-tbody"></tbody>
+          </table>
+        </div>
+        <div class="cards" id="week-cards"></div>
+        <p class="foot-note">
+          <span class="foot-today">青枠/青地: 今日</span>
+          <span>下線: 選択日</span>
+          <span class="foot-due-today">赤: 提出当日</span>
+          <span class="foot-due-tomorrow">橙: 提出明日</span>
+          <span>●: 変更 *: 備考</span>
+        </p>
+      </section>
+    </div>
+
+    <section class="due-section" id="submissions-section" aria-label="提出物掲示エリア">
+      <div class="due-head">
+        <div class="due-title-wrap">
+          <h2 class="due-title">提出物（今日〜明日）</h2>
+          <span class="due-count" id="due-count">0件</span>
+        </div>
+      </div>
+      <ul class="due-list" id="due-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+      const WEEK_ORDER = ["月", "火", "水", "木", "金", "土"];
+      const DATA_FILES = {
+        schedule: "./schedule.txt",
+        note: "./note.txt",
+        submissions: "./submissions.txt"
+      };
+
+      let scheduleData = { base: {}, overrides: {} };
+      let noteData = { targetDate: "", isAutoNextDay: true, periods: {}, general: "" };
+      let dueItems = [];
+      let selectedDate = startOfDay(new Date());
+
+      const clockEl = document.getElementById("clock");
+      const errorBanner = document.getElementById("error-banner");
+      const gridEl = document.getElementById("grid");
+      const btnToday = document.getElementById("btn-today");
+      const btnTomorrow = document.getElementById("btn-tomorrow");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const datePicker = document.getElementById("date-picker");
+      const sourceStatus = document.getElementById("source-status");
+      const dayHeading = document.getElementById("day-heading");
+      const dayTodayBadge = document.getElementById("day-today-badge");
+      const dayMemo = document.getElementById("day-memo");
+      const dayNote = document.getElementById("day-note");
+      const dayReason = document.getElementById("day-reason");
+      const periodList = document.getElementById("period-list");
+      const weekThead = document.getElementById("week-thead");
+      const weekTbody = document.getElementById("week-tbody");
+      const weekCards = document.getElementById("week-cards");
+      const weekTitle = document.getElementById("week-title");
+      const dueSection = document.getElementById("submissions-section");
+      const dueList = document.getElementById("due-list");
+      const dueCount = document.getElementById("due-count");
+
+      function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+      function formatISO(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function formatShort(d) { return `${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`; }
+      function formatClock(now) {
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const w = WEEKDAYS[now.getDay()];
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        return `${y}/${m}/${d}（${w}） ${hh}:${mm}`;
+      }
+      function parseISO(s) {
+        const p = s.split("-").map(Number);
+        if (p.length !== 3 || p.some(Number.isNaN)) return null;
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+      function getMonday(d) {
+        const day = d.getDay();
+        return addDays(d, day === 0 ? -6 : 1 - day);
+      }
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function updateClock() {
+        clockEl.textContent = formatClock(new Date());
+      }
+
+      function showError(failedNames) {
+        const list = failedNames.join(" / ");
+        errorBanner.innerHTML =
+          `<strong>読み込みに失敗しました（${escapeHTML(list)}）</strong>` +
+          `時間を置いて再読み込みしてください。再発する場合は管理者まで連絡してください。`;
+        errorBanner.style.display = "block";
+      }
+
+      function clearError() {
+        errorBanner.style.display = "none";
+        errorBanner.innerHTML = "";
+      }
+
+      function parseScheduleText(text) {
+        const base = {}, overrides = {};
+        let section = "";
+        for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("#")) continue;
+          if (line === "[BASE]") { section = "BASE"; continue; }
+          if (line === "[OVERRIDE]") { section = "OVERRIDE"; continue; }
+          if (section === "BASE") {
+            const m = line.match(/^([月火水木金土日])\s*[:：]\s*(.+)$/);
+            if (m) base[m[1]] = m[2].split(",").map((s) => s.trim()).filter(Boolean);
+          } else if (section === "OVERRIDE") {
+            const parts = line.split("|").map((p) => p.trim());
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) continue;
+            overrides[parts[0]] = {
+              directives: (parts[1] || "").split(",").map((d) => d.trim()).filter(Boolean),
+              memo: parts.slice(2).join(" | ").trim()
+            };
+          }
+        }
+        return { base, overrides };
+      }
+
+      function parseNoteText(text) {
+        let explicitDate = "", general = "";
+        const periods = {};
+        for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("#")) continue;
+          const dm = line.match(/^date\s*[:：]\s*(\d{4}-\d{2}-\d{2})$/i);
+          if (dm) { explicitDate = dm[1]; continue; }
+          const pm = line.match(/^(\d+)\s*(?:[（(]?\s*限?\s*[）)]?)?\s*[:：]\s*(.+)$/);
+          if (pm) { periods[parseInt(pm[1], 10)] = pm[2].trim(); continue; }
+          general = general ? `${general} / ${line}` : line;
+        }
+        return { explicitDate, periods, general };
+      }
+
+      function parseSubmissionsText(text) {
+        const items = [];
+        for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("#")) continue;
+          const parts = line.split("|").map((p) => p.trim());
+          const dueDate = parts[0];
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) continue;
+
+          let type = "まで";
+          let title = "";
+          let memo = "";
+          if (parts[1] === "まで" || parts[1] === "ぴったり") {
+            type = parts[1];
+            title = parts[2] || "";
+            memo = parts.slice(3).join(" | ").trim();
+          } else {
+            title = parts[1] || "";
+            memo = parts.slice(2).join(" | ").trim();
+          }
+
+          if (!title) continue;
+          items.push({ dueDate, type, title, memo });
+        }
+        return items;
+      }
+
+      function buildNoteRecord(text, baseDate) {
+        const parsed = parseNoteText(text);
+        return {
+          targetDate: parsed.explicitDate || formatISO(addDays(startOfDay(baseDate), 1)),
+          isAutoNextDay: !parsed.explicitDate,
+          periods: parsed.periods,
+          general: parsed.general
+        };
+      }
+
+      function getDueTone(dueDate, todayISO, tomorrowISO) {
+        if (dueDate === todayISO) return "due-today";
+        if (dueDate === tomorrowISO) return "due-tomorrow";
+        return "";
+      }
+
+      function getVisibleSubmissions(todayISO, tomorrowISO) {
+        return dueItems
+          .filter((item) => item.dueDate >= todayISO && item.dueDate <= tomorrowISO)
+          .slice()
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      }
+
+      function jumpToSubmissions() {
+        dueSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        dueSection.classList.remove("flash");
+        void dueSection.offsetWidth;
+        dueSection.classList.add("flash");
+      }
+
+      function isPattern(dir) {
+        return dir.includes("-") && !dir.includes("=") && dir.split("-").every((t) => t.trim());
+      }
+
+      function expandPattern(tokens, src) {
+        return tokens.map((t) => {
+          const k = t.trim();
+          return /^\d+$/.test(k) ? (src[parseInt(k, 10) - 1] ?? "") : k;
+        });
+      }
+
+      function resolveDay(date) {
+        const iso = formatISO(date);
+        const weekday = WEEKDAYS[date.getDay()];
+        const base = scheduleData.base[weekday] ? [...scheduleData.base[weekday]] : [];
+        const ov = scheduleData.overrides[iso];
+        const noteApplies = noteData.targetDate === iso;
+        const pNotes = noteApplies ? noteData.periods : {};
+        const generalNote = noteApplies ? noteData.general : "";
+
+        let isOff = false, offReason = "", maxPeriod = null, switchedDay = null, pattern = null;
+        const memo = ov ? ov.memo : "";
+        const pOverrides = {};
+
+        if (ov) {
+          for (const dir of ov.directives) {
+            if (dir === "休み") { isOff = true; offReason = memo ? `休み（${memo}）` : "休み"; continue; }
+            const dm = dir.match(/^([月火水木金土日])曜授業$/);
+            if (dm) { switchedDay = dm[1]; continue; }
+            const lm = dir.match(/^(\d+)限まで$/);
+            if (lm) { maxPeriod = parseInt(lm[1], 10); continue; }
+            const rm = dir.match(/^(\d+)\s*=\s*(.+)$/);
+            if (rm) { pOverrides[parseInt(rm[1], 10)] = rm[2].trim(); continue; }
+            if (isPattern(dir)) pattern = dir.split("-");
+          }
+        }
+
+        if (isOff) return { date, iso, weekday, isOff: true, reason: offReason, memo, generalNote, periods: [] };
+
+        const src = switchedDay ? [...(scheduleData.base[switchedDay] || [])] : [...base];
+        const working = pattern ? expandPattern(pattern, src) : [...src];
+        const targetLen = Math.max(working.length, ...Object.keys(pOverrides).map(Number), 0);
+        const periods = [];
+
+        for (let i = 1; i <= targetLen; i++) {
+          if (maxPeriod !== null && i > maxPeriod) break;
+          let subj = working[i - 1] ?? "";
+          if (Object.prototype.hasOwnProperty.call(pOverrides, i)) subj = pOverrides[i];
+          if (subj) {
+            periods.push({ period: i, subject: subj, changed: subj !== (base[i - 1] ?? ""), note: pNotes[i] || "" });
+          }
+        }
+
+        return {
+          date, iso, weekday, isOff: false,
+          reason: periods.length === 0 ? (memo || "授業なし") : "",
+          memo, generalNote, periods
+        };
+      }
+
+      function renderDay(r, todayISO) {
+        dayHeading.textContent = formatShort(r.date);
+        dayTodayBadge.hidden = r.iso !== todayISO;
+        dayMemo.textContent = r.memo || "";
+        dayMemo.style.display = r.memo ? "block" : "none";
+        dayMemo.classList.toggle("off", r.isOff);
+
+        dayNote.textContent = r.generalNote ? `備考: ${r.generalNote}` : "";
+        dayNote.style.display = r.generalNote ? "block" : "none";
+
+        periodList.innerHTML = "";
+        if (r.isOff || r.periods.length === 0) {
+          dayReason.textContent = r.reason || "授業なし";
+          dayReason.style.display = "block";
+          return;
+        }
+        dayReason.style.display = "none";
+
+        for (const item of r.periods) {
+          const li = document.createElement("li");
+          const row = document.createElement("div");
+          row.className = "period-row";
+          row.innerHTML = `<span class="period-num">${item.period}</span><span class="period-name">${escapeHTML(item.subject)}</span>`;
+          if (item.changed) row.innerHTML += `<span class="period-tag">変更</span>`;
+          li.appendChild(row);
+          if (item.note) {
+            const n = document.createElement("div");
+            n.className = "period-note";
+            n.textContent = item.note;
+            li.appendChild(n);
+          }
+          periodList.appendChild(li);
+        }
+      }
+
+      function buildDueJumpButton(iso, count, todayISO, tomorrowISO) {
+        const tone = getDueTone(iso, todayISO, tomorrowISO);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `due-jump-btn ${tone}`;
+        btn.title = `提出物 ${count}件（クリックで提出物一覧へ）`;
+        btn.textContent = `提出物 ${count}`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpToSubmissions();
+        });
+        return btn;
+      }
+
+      function renderWeek(todayISO, tomorrowISO) {
+        const mon = getMonday(selectedDate);
+        const sat = addDays(mon, 5);
+        weekTitle.textContent = `${mon.getMonth() + 1}/${mon.getDate()}〜${sat.getMonth() + 1}/${sat.getDate()}`;
+        const selISO = formatISO(selectedDate);
+        const days = Array.from({ length: 6 }, (_, i) => resolveDay(addDays(mon, i)));
+
+        const dueByDate = {};
+        for (const item of getVisibleSubmissions(todayISO, tomorrowISO)) {
+          dueByDate[item.dueDate] = (dueByDate[item.dueDate] || 0) + 1;
+        }
+
+        weekThead.innerHTML = `<th class="p-col"></th>` + days.map((d) => {
+          const cls = [
+            "d-col",
+            d.iso === todayISO ? "is-today" : "",
+            d.iso === selISO ? "selected" : ""
+          ].filter(Boolean).join(" ");
+          const todayMark = d.iso === todayISO ? " · 今日" : "";
+          return `<th class="${cls}" data-iso="${d.iso}">${d.weekday}${todayMark}<small>${d.date.getMonth() + 1}/${d.date.getDate()}</small></th>`;
+        }).join("");
+
+        weekThead.querySelectorAll("th.d-col").forEach((th) => {
+          const iso = th.dataset.iso;
+          th.addEventListener("click", () => setSelectedDate(parseISO(iso)));
+          const cnt = dueByDate[iso] || 0;
+          if (cnt > 0) {
+            th.appendChild(document.createElement("br"));
+            th.appendChild(buildDueJumpButton(iso, cnt, todayISO, tomorrowISO));
+          }
+        });
+
+        const maxP = Math.max(
+          6,
+          ...WEEK_ORDER.map((w) => (scheduleData.base[w] || []).length),
+          ...days.flatMap((d) => d.periods.map((p) => p.period))
+        );
+
+        weekTbody.innerHTML = "";
+        for (let p = 1; p <= maxP; p++) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td class="p-col">${p}</td>`;
+          for (const d of days) {
+            const td = document.createElement("td");
+            if (d.iso === todayISO) td.classList.add("is-today");
+            if (d.iso === selISO) td.classList.add("selected");
+            if (d.isOff) {
+              td.classList.add("off");
+              td.textContent = "休";
+            } else {
+              const entry = d.periods.find((x) => x.period === p);
+              if (!entry) {
+                td.classList.add("empty");
+                td.textContent = "·";
+              } else {
+                td.textContent = entry.subject;
+                if (entry.changed) { td.classList.add("changed"); td.innerHTML += `<span class="dot-chg">●</span>`; }
+                if (entry.note) td.innerHTML += `<span class="dot-note">*</span>`;
+              }
+            }
+            tr.appendChild(td);
+          }
+          weekTbody.appendChild(tr);
+        }
+
+        weekCards.innerHTML = "";
+        for (const d of days) {
+          const isToday = d.iso === todayISO;
+          const isSelected = d.iso === selISO;
+          const card = document.createElement("div");
+          card.className = `day-card ${isToday ? "is-today" : ""} ${isSelected ? "selected" : ""}`;
+          const head = document.createElement("div");
+          head.className = "day-card-head";
+          const pill = isToday ? `<span class="today-pill">今日</span>` : "";
+          head.innerHTML = `<span>${formatShort(d.date)}</span><span class="day-card-meta">${pill}<span>${d.isOff ? "休" : `${d.periods.length}限`}</span></span>`;
+          head.addEventListener("click", () => {
+            setSelectedDate(d.date);
+            gridEl.dataset.view = "day";
+            syncTabs();
+          });
+          const cnt = dueByDate[d.iso] || 0;
+          if (cnt > 0) {
+            head.querySelector(".day-card-meta").prepend(buildDueJumpButton(d.iso, cnt, todayISO, tomorrowISO));
+          }
+          card.appendChild(head);
+
+          const chips = document.createElement("div");
+          chips.className = "chips";
+          if (d.isOff) {
+            chips.innerHTML = `<span class="chip off">${escapeHTML(d.reason || "休")}</span>`;
+          } else if (d.periods.length === 0) {
+            chips.innerHTML = `<span class="chip">${escapeHTML(d.reason || "授業なし")}</span>`;
+          } else {
+            chips.innerHTML = d.periods.map((x) =>
+              `<span class="chip ${x.changed ? "changed" : ""}">${x.period}:${escapeHTML(x.subject)}${x.changed ? "●" : ""}${x.note ? "*" : ""}</span>`
+            ).join("");
+          }
+          card.appendChild(chips);
+          weekCards.appendChild(card);
+        }
+      }
+
+      function renderSubmissions(todayISO, tomorrowISO) {
+        const visible = getVisibleSubmissions(todayISO, tomorrowISO);
+        dueCount.textContent = `${visible.length}件`;
+
+        dueList.innerHTML = "";
+        if (visible.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "due-empty";
+          empty.textContent = "今日〜明日の提出物はありません。";
+          dueList.appendChild(empty);
+          return;
+        }
+
+        for (const item of visible) {
+          const tone = getDueTone(item.dueDate, todayISO, tomorrowISO);
+          const li = document.createElement("li");
+          li.className = `due-item ${tone}`;
+
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "due-date";
+          dateSpan.textContent = item.dueDate;
+          li.appendChild(dateSpan);
+
+          if (tone === "due-today" || tone === "due-tomorrow") {
+            const badge = document.createElement("span");
+            badge.className = "due-badge";
+            badge.textContent = tone === "due-today" ? "今日" : "明日";
+            li.appendChild(badge);
+          }
+
+          const typeSpan = document.createElement("span");
+          typeSpan.className = "due-type";
+          typeSpan.textContent = item.type || "まで";
+          li.appendChild(typeSpan);
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "due-name";
+          nameSpan.textContent = item.title;
+          li.appendChild(nameSpan);
+
+          if (item.memo) {
+            const memoSpan = document.createElement("span");
+            memoSpan.className = "due-memo";
+            memoSpan.textContent = item.memo;
+            li.appendChild(memoSpan);
+          }
+          dueList.appendChild(li);
+        }
+      }
+
+      function syncTabs() {
+        const v = gridEl.dataset.view || "day";
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === v));
+      }
+      function syncModes() {
+        const m = gridEl.dataset.mode || "cards";
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.modeBtn === m));
+      }
+
+      function renderAll() {
+        const todayDate = startOfDay(new Date());
+        const todayISO = formatISO(todayDate);
+        const tomorrowISO = formatISO(addDays(todayDate, 1));
+
+        datePicker.value = formatISO(selectedDate);
+        renderDay(resolveDay(selectedDate), todayISO);
+        renderWeek(todayISO, tomorrowISO);
+        renderSubmissions(todayISO, tomorrowISO);
+      }
+
+      function setSelectedDate(d) {
+        if (!d) return;
+        selectedDate = startOfDay(d);
+        renderAll();
+      }
+
+      async function fetchText(path) {
+        const res = await fetch(path, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      }
+
+      async function loadAllData() {
+        const failed = [];
+        const today = new Date();
+
+        const results = await Promise.allSettled([
+          fetchText(DATA_FILES.schedule),
+          fetchText(DATA_FILES.note),
+          fetchText(DATA_FILES.submissions)
+        ]);
+
+        if (results[0].status === "fulfilled") {
+          scheduleData = parseScheduleText(results[0].value);
+        } else {
+          failed.push("schedule.txt");
+        }
+
+        if (results[1].status === "fulfilled") {
+          noteData = buildNoteRecord(results[1].value, today);
+        } else {
+          failed.push("note.txt");
+        }
+
+        if (results[2].status === "fulfilled") {
+          dueItems = parseSubmissionsText(results[2].value);
+        } else {
+          failed.push("submissions.txt");
+        }
+
+        if (failed.length > 0) {
+          showError(failed);
+          sourceStatus.textContent = "読込失敗";
+        } else {
+          clearError();
+          sourceStatus.textContent = "読込済";
+        }
+
+        renderAll();
+      }
+
+      btnToday.addEventListener("click", () => setSelectedDate(new Date()));
+      btnTomorrow.addEventListener("click", () => setSelectedDate(addDays(new Date(), 1)));
+      btnPrev.addEventListener("click", () => setSelectedDate(addDays(selectedDate, -1)));
+      btnNext.addEventListener("click", () => setSelectedDate(addDays(selectedDate, 1)));
+      datePicker.addEventListener("change", () => setSelectedDate(parseISO(datePicker.value)));
+
+      document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+        gridEl.dataset.view = b.dataset.tab;.
+        syncTabs();
+      }));
+      document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => {
+        gridEl.dataset.mode = b.dataset.modeBtn;
+        syncModes();
+      }));
+
+      document.addEventListener("keydown", (e) => {
+        if (document.activeElement === datePicker) return;
+        if (e.key === "ArrowLeft") { e.preventDefault(); setSelectedDate(addDays(selectedDate, -1)); }
+        if (e.key === "ArrowRight") { e.preventDefault(); setSelectedDate(addDays(selectedDate, 1)); }
+      });
+
+      function init() {
+        updateClock();
+        const msToNextMinute = (60 - new Date().getSeconds()) * 1000;
+        setTimeout(() => {
+          updateClock();
+          renderAll();
+          setInterval(() => {
+            updateClock();
+            renderAll();
+          }, 60000);
+        }, msToNextMinute);
+
+        loadAllData();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
