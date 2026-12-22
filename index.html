@@ -37,6 +37,7 @@
 
     html {
       scroll-behavior: smooth;
+      scrollbar-gutter: stable;
     }
 
     body {
@@ -145,12 +146,15 @@
       font-size: 13px;
       font-family: inherit;
       min-height: 34px;
+      font-variant-numeric: tabular-nums;
     }
 
     .status {
       margin-left: auto;
       font-size: 11px;
       color: var(--muted);
+      min-width: 56px;
+      text-align: right;
     }
 
     .tabs {
@@ -178,15 +182,20 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 320px minmax(0, 1fr);
       gap: 32px;
       align-items: start;
+    }
+
+    .day-col {
+      min-width: 0;
     }
 
     .day-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 36px;
       margin-bottom: 10px;
     }
 
@@ -194,12 +203,16 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-height: 34px;
     }
 
     .day-title {
       font-size: 22px;
+      line-height: 1.25;
       font-weight: 700;
       letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .today-pill {
@@ -211,11 +224,13 @@
       border-radius: 999px;
       padding: 1px 8px;
       line-height: 1.5;
+      white-space: nowrap;
     }
 
     .step-btns {
       display: none;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     .step-btns button {
@@ -257,7 +272,8 @@
 
     .empty-msg {
       font-size: 13px;
-      color: var(--muted);
+      color: var(--off);
+      font-weight: 600;
       padding: 20px 0;
       border-top: 1px solid var(--line);
       display: none;
@@ -271,6 +287,7 @@
     .periods li {
       border-bottom: 1px solid var(--line);
       padding: 9px 2px;
+      min-height: 40px;
     }
 
     .period-row {
@@ -294,8 +311,10 @@
     }
 
     .period-tag {
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--changed);
+      flex-shrink: 0;
     }
 
     .period-note {
@@ -305,19 +324,52 @@
       color: var(--note);
     }
 
+    .week-col {
+      min-width: 0;
+    }
+
     .week-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 36px;
       margin-bottom: 10px;
+    }
+
+    .week-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .week-arrow-btn {
+      width: 28px;
+      height: 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .week-arrow-btn:hover {
+      border-color: var(--line-strong);
     }
 
     .week-title {
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 84px;
+      text-align: center;
     }
 
     .mode-switch {
@@ -357,11 +409,18 @@
     .week th,
     .week td {
       border-bottom: 1px solid var(--line);
-      padding: 8px 4px;
+      padding: 6px 4px;
       text-align: center;
       font-size: 12px;
       vertical-align: middle;
-      word-break: break-word;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      height: 36px;
+    }
+
+    .week th {
+      height: 54px;
     }
 
     .week th.p-col,
@@ -375,6 +434,7 @@
       font-weight: 600;
       cursor: pointer;
       border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
     }
 
     .week th.d-col small {
@@ -396,7 +456,11 @@
     }
 
     .week th.selected {
-      border-bottom: 2px solid var(--line-strong);
+      box-shadow: inset 0 -2px 0 var(--line-strong);
+    }
+
+    .week th.is-today.selected {
+      box-shadow: inset 0 2px 0 var(--today), inset 0 -2px 0 var(--line-strong);
     }
 
     .week td.is-today {
@@ -411,24 +475,15 @@
       background: #dbeafe;
     }
 
-    .week td.changed {
-      color: var(--changed);
-      font-weight: 600;
-    }
-
     .week td.off {
       color: var(--off);
       font-size: 11px;
+      font-weight: 600;
     }
 
     .week td.empty {
-      color: #d1d5db;
-    }
-
-    .dot-chg {
-      color: var(--changed);
-      font-size: 10px;
-      margin-left: 1px;
+      color: var(--off);
+      font-size: 11px;
     }
 
     .dot-note {
@@ -441,8 +496,8 @@
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      margin-top: 4px;
-      padding: 1px 6px;
+      margin-top: 2px;
+      padding: 0 6px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -450,7 +505,7 @@
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
-      line-height: 1.4;
+      line-height: 1.35;
       white-space: nowrap;
     }
 
@@ -473,26 +528,23 @@
     }
 
     .day-card {
-      padding: 10px 2px;
+      padding: 10px 8px;
       border-bottom: 1px solid var(--line);
+      border-left: 3px solid transparent;
     }
 
     .day-card.is-today {
       background: var(--today-tint);
-      border-left: 3px solid var(--today);
-      padding-left: 8px;
-      padding-right: 8px;
+      border-left-color: var(--today);
     }
 
     .day-card.selected {
       background: #f3f4f6;
-      padding-left: 8px;
-      padding-right: 8px;
     }
 
     .day-card.is-today.selected {
       background: #dbeafe;
-      border-left: 3px solid var(--today);
+      border-left-color: var(--today);
     }
 
     .day-card-head {
@@ -503,6 +555,7 @@
       font-weight: 600;
       margin-bottom: 6px;
       cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
 
     .day-card-meta {
@@ -521,13 +574,9 @@
       font-size: 12px;
     }
 
-    .chip.changed {
-      color: var(--changed);
-      font-weight: 600;
-    }
-
     .chip.off {
       color: var(--off);
+      font-weight: 600;
     }
 
     .foot-note {
@@ -708,6 +757,7 @@
         width: 100%;
         margin-left: 0;
         order: 99;
+        text-align: left;
       }
 
       .grid[data-view="day"] .week-col {
@@ -786,7 +836,11 @@
 
       <section class="week-col" aria-label="週間時間割">
         <div class="week-head">
-          <h2 class="week-title" id="week-title">月〜土</h2>
+          <div class="week-nav">
+            <button type="button" class="week-arrow-btn" id="btn-prev-week" aria-label="前の週">‹</button>
+            <h2 class="week-title" id="week-title">月〜土</h2>
+            <button type="button" class="week-arrow-btn" id="btn-next-week" aria-label="次の週">›</button>
+          </div>
           <div class="mode-switch">
             <button type="button" class="mode-btn active" data-mode-btn="cards">カード</button>
             <button type="button" class="mode-btn" data-mode-btn="table">表</button>
@@ -804,7 +858,7 @@
           <span>下線: 選択日</span>
           <span class="foot-due-today">赤: 提出当日</span>
           <span class="foot-due-tomorrow">橙: 提出明日</span>
-          <span>●: 変更 *: 備考</span>
+          <span>日別 *: 時程変更 / *: 備考</span>
         </p>
       </section>
     </div>
@@ -847,6 +901,8 @@
       const btnTomorrow = document.getElementById("btn-tomorrow");
       const btnPrev = document.getElementById("btn-prev");
       const btnNext = document.getElementById("btn-next");
+      const btnPrevWeek = document.getElementById("btn-prev-week");
+      const btnNextWeek = document.getElementById("btn-next-week");
       const datePicker = document.getElementById("date-picker");
       const sourceStatus = document.getElementById("source-status");
       const dayHeading = document.getElementById("day-heading");
@@ -1077,7 +1133,7 @@
 
         return {
           date, iso, weekday, isOff: false,
-          reason: periods.length === 0 ? (memo || "授業なし") : "",
+          reason: periods.length === 0 ? "休み" : "",
           memo, generalNote, periods
         };
       }
@@ -1094,7 +1150,7 @@
 
         periodList.innerHTML = "";
         if (r.isOff || r.periods.length === 0) {
-          dayReason.textContent = r.reason || "授業なし";
+          dayReason.textContent = r.reason || "休み";
           dayReason.style.display = "block";
           return;
         }
@@ -1105,7 +1161,7 @@
           const row = document.createElement("div");
           row.className = "period-row";
           row.innerHTML = `<span class="period-num">${item.period}</span><span class="period-name">${escapeHTML(item.subject)}</span>`;
-          if (item.changed) row.innerHTML += `<span class="period-tag">変更</span>`;
+          if (item.changed) row.innerHTML += `<span class="period-tag" title="時程変更">*</span>`;
           li.appendChild(row);
           if (item.note) {
             const n = document.createElement("div");
@@ -1177,17 +1233,16 @@
             const td = document.createElement("td");
             if (d.iso === todayISO) td.classList.add("is-today");
             if (d.iso === selISO) td.classList.add("selected");
-            if (d.isOff) {
+            if (d.isOff || d.periods.length === 0) {
               td.classList.add("off");
-              td.textContent = "休";
+              td.textContent = "休み";
             } else {
               const entry = d.periods.find((x) => x.period === p);
               if (!entry) {
                 td.classList.add("empty");
-                td.textContent = "·";
+                td.textContent = "休み";
               } else {
                 td.textContent = entry.subject;
-                if (entry.changed) { td.classList.add("changed"); td.innerHTML += `<span class="dot-chg">●</span>`; }
                 if (entry.note) td.innerHTML += `<span class="dot-note">*</span>`;
               }
             }
@@ -1205,7 +1260,7 @@
           const head = document.createElement("div");
           head.className = "day-card-head";
           const pill = isToday ? `<span class="today-pill">今日</span>` : "";
-          head.innerHTML = `<span>${formatShort(d.date)}</span><span class="day-card-meta">${pill}<span>${d.isOff ? "休" : `${d.periods.length}限`}</span></span>`;
+          head.innerHTML = `<span>${formatShort(d.date)}</span><span class="day-card-meta">${pill}<span>${d.isOff || d.periods.length === 0 ? "休み" : `${d.periods.length}限`}</span></span>`;
           head.addEventListener("click", () => {
             setSelectedDate(d.date);
             gridEl.dataset.view = "day";
@@ -1219,13 +1274,11 @@
 
           const chips = document.createElement("div");
           chips.className = "chips";
-          if (d.isOff) {
-            chips.innerHTML = `<span class="chip off">${escapeHTML(d.reason || "休")}</span>`;
-          } else if (d.periods.length === 0) {
-            chips.innerHTML = `<span class="chip">${escapeHTML(d.reason || "授業なし")}</span>`;
+          if (d.isOff || d.periods.length === 0) {
+            chips.innerHTML = `<span class="chip off">休み</span>`;
           } else {
             chips.innerHTML = d.periods.map((x) =>
-              `<span class="chip ${x.changed ? "changed" : ""}">${x.period}:${escapeHTML(x.subject)}${x.changed ? "●" : ""}${x.note ? "*" : ""}</span>`
+              `<span class="chip">${x.period}:${escapeHTML(x.subject)}${x.note ? "*" : ""}</span>`
             ).join("");
           }
           card.appendChild(chips);
@@ -1358,6 +1411,8 @@
       btnTomorrow.addEventListener("click", () => setSelectedDate(addDays(new Date(), 1)));
       btnPrev.addEventListener("click", () => setSelectedDate(addDays(selectedDate, -1)));
       btnNext.addEventListener("click", () => setSelectedDate(addDays(selectedDate, 1)));
+      btnPrevWeek.addEventListener("click", () => setSelectedDate(addDays(selectedDate, -7)));
+      btnNextWeek.addEventListener("click", () => setSelectedDate(addDays(selectedDate, 7)));
       datePicker.addEventListener("change", () => setSelectedDate(parseISO(datePicker.value)));
 
       document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
