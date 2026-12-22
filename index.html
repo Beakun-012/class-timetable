@@ -829,6 +829,11 @@
         note: "./note.txt",
         submissions: "./submissions.txt"
       };
+      const SUBJECT_ALIASES = {
+        "学": "学活",
+        "道": "道徳",
+        "総": "総合"
+      };
 
       let scheduleData = { base: {}, overrides: {} };
       let noteData = { targetDate: "", isAutoNextDay: true, periods: {}, general: "" };
@@ -857,6 +862,11 @@
       const dueSection = document.getElementById("submissions-section");
       const dueList = document.getElementById("due-list");
       const dueCount = document.getElementById("due-count");
+
+      function normalizeSubject(name) {
+        const trimmed = String(name || "").trim();
+        return SUBJECT_ALIASES[trimmed] || trimmed;
+      }
 
       function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
       function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
@@ -917,7 +927,12 @@
           if (line === "[OVERRIDE]") { section = "OVERRIDE"; continue; }
           if (section === "BASE") {
             const m = line.match(/^([月火水木金土日])\s*[:：]\s*(.+)$/);
-            if (m) base[m[1]] = m[2].split(",").map((s) => s.trim()).filter(Boolean);
+            if (m) {
+              base[m[1]] = m[2]
+                .split(",")
+                .map((s) => normalizeSubject(s))
+                .filter(Boolean);
+            }
           } else if (section === "OVERRIDE") {
             const parts = line.split("|").map((p) => p.trim());
             if (!/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) continue;
@@ -1009,14 +1024,17 @@
       function expandPattern(tokens, src) {
         return tokens.map((t) => {
           const k = t.trim();
-          return /^\d+$/.test(k) ? (src[parseInt(k, 10) - 1] ?? "") : k;
+          if (/^\d+$/.test(k)) {
+            return normalizeSubject(src[parseInt(k, 10) - 1] ?? "");
+          }
+          return normalizeSubject(k);
         });
       }
 
       function resolveDay(date) {
         const iso = formatISO(date);
         const weekday = WEEKDAYS[date.getDay()];
-        const base = scheduleData.base[weekday] ? [...scheduleData.base[weekday]] : [];
+        const base = (scheduleData.base[weekday] || []).map((s) => normalizeSubject(s));
         const ov = scheduleData.overrides[iso];
         const noteApplies = noteData.targetDate === iso;
         const pNotes = noteApplies ? noteData.periods : {};
@@ -1034,22 +1052,24 @@
             const lm = dir.match(/^(\d+)限まで$/);
             if (lm) { maxPeriod = parseInt(lm[1], 10); continue; }
             const rm = dir.match(/^(\d+)\s*=\s*(.+)$/);
-            if (rm) { pOverrides[parseInt(rm[1], 10)] = rm[2].trim(); continue; }
+            if (rm) { pOverrides[parseInt(rm[1], 10)] = normalizeSubject(rm[2]); continue; }
             if (isPattern(dir)) pattern = dir.split("-");
           }
         }
 
         if (isOff) return { date, iso, weekday, isOff: true, reason: offReason, memo, generalNote, periods: [] };
 
-        const src = switchedDay ? [...(scheduleData.base[switchedDay] || [])] : [...base];
+        const src = switchedDay
+          ? (scheduleData.base[switchedDay] || []).map((s) => normalizeSubject(s))
+          : [...base];
         const working = pattern ? expandPattern(pattern, src) : [...src];
         const targetLen = Math.max(working.length, ...Object.keys(pOverrides).map(Number), 0);
         const periods = [];
 
         for (let i = 1; i <= targetLen; i++) {
           if (maxPeriod !== null && i > maxPeriod) break;
-          let subj = working[i - 1] ?? "";
-          if (Object.prototype.hasOwnProperty.call(pOverrides, i)) subj = pOverrides[i];
+          let subj = normalizeSubject(working[i - 1] ?? "");
+          if (Object.prototype.hasOwnProperty.call(pOverrides, i)) subj = normalizeSubject(pOverrides[i]);
           if (subj) {
             periods.push({ period: i, subject: subj, changed: subj !== (base[i - 1] ?? ""), note: pNotes[i] || "" });
           }
