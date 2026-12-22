@@ -105,17 +105,12 @@
       display: none;
       margin-bottom: 20px;
       padding: 10px 12px;
-      border-top: 1px solid var(--due-today-line);
-      border-bottom: 1px solid var(--due-today-line);
-      border-left: 2px solid var(--due-today);
-      background: var(--due-today-tint);
-      color: var(--due-today);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-left: 2px solid var(--muted);
+      background: var(--surface-alt);
+      color: var(--text);
       font-size: 12px;
-    }
-
-    .error-banner strong {
-      display: block;
-      margin-bottom: 3px;
     }
 
     .bar {
@@ -805,7 +800,7 @@
       <span class="clock" id="clock">-</span>
     </header>
 
-    <div class="error-banner" id="error-banner" role="alert"></div>
+    <div class="error-banner" id="error-banner" role="status"></div>
 
     <div class="bar">
       <button type="button" id="btn-today">今日</button>
@@ -1059,17 +1054,14 @@
         applyTheme(now);
       }
 
-      function showError(failedNames) {
-        const list = failedNames.join(" / ");
-        errorBanner.innerHTML =
-          `<strong>読み込みに失敗しました（${escapeHTML(list)}）</strong>` +
-          `時間を置いて再読み込みしてください。再発する場合は管理者まで連絡してください。`;
+      function showUpdatingBanner() {
+        errorBanner.textContent = "更新中です。しばらくお待ちください。";
         errorBanner.style.display = "block";
       }
 
       function clearError() {
         errorBanner.style.display = "none";
-        errorBanner.innerHTML = "";
+        errorBanner.textContent = "";
       }
 
       function parseScheduleText(text) {
@@ -1549,7 +1541,7 @@
         if (isFetchingData) return;
         isFetchingData = true;
 
-        const failed = [];
+        let hasFailure = false;
         const today = new Date();
         if (!silentIfUnchanged || !lastRawSnapshot) {
           sourceStatus.textContent = "loading";
@@ -1569,24 +1561,24 @@
           if (schedText !== null) {
             scheduleData = parseScheduleText(schedText);
           } else {
-            failed.push("schedule.txt");
+            hasFailure = true;
           }
 
           if (noteText !== null) {
             noteData = buildNoteRecord(noteText, today);
           } else {
-            failed.push("note.txt");
+            hasFailure = true;
           }
 
           if (subText !== null) {
             dueItems = parseSubmissionsText(subText);
           } else {
-            failed.push("submissions.txt");
+            hasFailure = true;
           }
 
-          if (failed.length > 0) {
-            showError(failed);
-            sourceStatus.textContent = "error";
+          if (hasFailure) {
+            showUpdatingBanner();
+            sourceStatus.textContent = "updating";
             renderAll();
             return;
           }
@@ -1646,8 +1638,10 @@
       }));
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); setSelectedDate(addDays(selectedDate, -1)); }
-        if (e.key === "ArrowRight") { e.preventDefault(); setSelectedDate(addDays(selectedDate, 1)); }
+        if (document.activeElement === document.body) {
+          if (e.key === "ArrowLeft") { e.preventDefault(); setSelectedDate(addDays(selectedDate, -1)); }
+          if (e.key === "ArrowRight") { e.preventDefault(); setSelectedDate(addDays(selectedDate, 1)); }
+        }
       });
 
       function init() {
