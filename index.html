@@ -1341,7 +1341,7 @@
       datePicker.addEventListener("change", () => setSelectedDate(parseISO(datePicker.value)));
 
       document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
-        gridEl.dataset.view = b.dataset.tab;.
+        gridEl.dataset.view = b.dataset.tab;
         syncTabs();
       }));
       document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => {
