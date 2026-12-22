@@ -384,7 +384,7 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      min-width: 480px;
+      min-width: 468px;
     }
 
     .week th,
@@ -528,6 +528,10 @@
       border-left: 2px solid transparent;
     }
 
+    .day-card:last-child {
+      border-bottom: none;
+    }
+
     .day-card.is-today {
       background: var(--today-tint);
       border-left-color: var(--today);
@@ -591,8 +595,16 @@
       display: none;
     }
 
-    .foot-note {
+    .week-meta-row {
       margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+
+    .foot-note {
       font-size: 11px;
       color: var(--muted);
       display: flex;
@@ -613,6 +625,12 @@
     .foot-due-tomorrow {
       color: var(--due-tomorrow);
       font-weight: 600;
+    }
+
+    .loaded-until {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .due-section {
@@ -829,7 +847,7 @@
       <span class="status" id="source-status">loading</span>
     </div>
 
-    <div class="grid" id="grid" data-mode="cards">
+    <div class="grid" id="grid" data-mode="table">
       <section class="day-col" aria-label="選択日の時間割">
         <div class="day-top">
           <div class="day-title-wrap">
@@ -855,8 +873,8 @@
             <button type="button" class="week-arrow-btn" id="btn-next-week" aria-label="次の週">›</button>
           </div>
           <div class="mode-switch">
-            <button type="button" class="mode-btn active" data-mode-btn="cards">カード</button>
-            <button type="button" class="mode-btn" data-mode-btn="table">表</button>
+            <button type="button" class="mode-btn active" data-mode-btn="table">表</button>
+            <button type="button" class="mode-btn" data-mode-btn="cards">カード</button>
           </div>
         </div>
         <div class="table-scroll">
@@ -866,13 +884,16 @@
           </table>
         </div>
         <div class="cards" id="week-cards"></div>
-        <p class="foot-note">
-          <span class="foot-today">青: 今日</span>
-          <span>下線: 選択日</span>
-          <span class="foot-due-today">赤: 提出当日</span>
-          <span class="foot-due-tomorrow">橙: 提出明日</span>
-          <span>日別 *: 時程変更 / *: 備考</span>
-        </p>
+        <div class="week-meta-row">
+          <p class="foot-note">
+            <span class="foot-today">青: 今日</span>
+            <span>下線: 選択日</span>
+            <span class="foot-due-today">赤: 提出当日</span>
+            <span class="foot-due-tomorrow">橙: 提出明日</span>
+            <span>日別 *: 時程変更 / *: 備考</span>
+          </p>
+          <p class="loaded-until" id="loaded-until" hidden></p>
+        </div>
       </section>
     </div>
 
@@ -913,7 +934,7 @@
       const THEME_CYCLE = ["auto", "dark", "light"];
 
       let scheduleData = { base: {}, overrides: {} };
-      let noteData = { targetDate: "", isAutoNextDay: true, periods: {}, general: "" };
+      let noteData = { targetDate: "", explicitDate: "", isAutoNextDay: true, periods: {}, general: "" };
       let dueItems = [];
       let doneMap = loadDoneMap();
       let themeMode = loadThemeMode();
@@ -945,6 +966,7 @@
       const weekTbody = document.getElementById("week-tbody");
       const weekCards = document.getElementById("week-cards");
       const weekTitle = document.getElementById("week-title");
+      const loadedUntilEl = document.getElementById("loaded-until");
       const dueSection = document.getElementById("submissions-section");
       const dueList = document.getElementById("due-list");
       const dueCount = document.getElementById("due-count");
@@ -1040,9 +1062,12 @@
         return `${y}/${m}/${d}（${w}） ${hh}:${mm}`;
       }
       function parseISO(s) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
         const p = s.split("-").map(Number);
         if (p.length !== 3 || p.some(Number.isNaN)) return null;
-        return new Date(p[0], p[1] - 1, p[2]);
+        const dt = new Date(p[0], p[1] - 1, p[2]);
+        if (dt.getFullYear() !== p[0] || dt.getMonth() !== p[1] - 1 || dt.getDate() !== p[2]) return null;
+        return dt;
       }
       function getMonday(d) {
         const day = d.getDay();
@@ -1093,7 +1118,7 @@
             }
           } else if (section === "OVERRIDE") {
             const parts = line.split("|").map((p) => p.trim());
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) continue;
+            if (!parseISO(parts[0])) continue;
             overrides[parts[0]] = {
               directives: (parts[1] || "").split(",").map((d) => d.trim()).filter(Boolean),
               memo: parts.slice(2).join(" | ").trim()
@@ -1110,7 +1135,7 @@
           const line = raw.trim();
           if (!line || line.startsWith("#")) continue;
           const dm = line.match(/^date\s*[:：]\s*(\d{4}-\d{2}-\d{2})$/i);
-          if (dm) { explicitDate = dm[1]; continue; }
+          if (dm && parseISO(dm[1])) { explicitDate = dm[1]; continue; }
           const pm = line.match(/^(\d+)\s*(?:[（(]?\s*限?\s*[）)]?)?\s*[:：]\s*(.+)$/);
           if (pm) { periods[parseInt(pm[1], 10)] = pm[2].trim(); continue; }
           general = general ? `${general} / ${line}` : line;
@@ -1125,7 +1150,7 @@
           if (!line || line.startsWith("#")) continue;
           const parts = line.split("|").map((p) => p.trim());
           const dueDate = parts[0];
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) continue;
+          if (!parseISO(dueDate)) continue;
 
           let type = "まで";
           let title = "";
@@ -1149,10 +1174,47 @@
         const parsed = parseNoteText(text);
         return {
           targetDate: parsed.explicitDate || formatISO(addDays(startOfDay(baseDate), 1)),
+          explicitDate: parsed.explicitDate,
           isAutoNextDay: !parsed.explicitDate,
           periods: parsed.periods,
           general: parsed.general
         };
+      }
+
+      function getLatestLoadedMonthLabel() {
+        const monthKeys = new Set();
+
+        for (const iso of Object.keys(scheduleData.overrides)) {
+          const dt = parseISO(iso);
+          if (dt) monthKeys.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
+        }
+
+        for (const item of dueItems) {
+          const dt = parseISO(item.dueDate);
+          if (dt) monthKeys.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
+        }
+
+        if (noteData.explicitDate) {
+          const dt = parseISO(noteData.explicitDate);
+          if (dt) monthKeys.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
+        }
+
+        if (monthKeys.size === 0) return "";
+        const sorted = Array.from(monthKeys).sort();
+        const latest = sorted[sorted.length - 1];
+        const [yStr, mStr] = latest.split("-");
+        return `${Number(yStr)}年${Number(mStr)}月分まで読み込まれています`;
+      }
+
+      function renderLoadedUntil() {
+        const label = getLatestLoadedMonthLabel();
+        if (!label) {
+          loadedUntilEl.textContent = "";
+          loadedUntilEl.hidden = true;
+          return;
+        }
+        loadedUntilEl.textContent = label;
+        loadedUntilEl.hidden = false;
       }
 
       function getDueTone(dueDate, todayISO, tomorrowISO) {
@@ -1399,6 +1461,8 @@
           card.appendChild(chips);
           weekCards.appendChild(card);
         }
+
+        renderLoadedUntil();
       }
 
       function renderSubmissions(todayISO, tomorrowISO) {
@@ -1474,7 +1538,7 @@
       }
 
       function syncModes() {
-        const m = gridEl.dataset.mode || "cards";
+        const m = gridEl.dataset.mode || "table";
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.modeBtn === m));
       }
 
