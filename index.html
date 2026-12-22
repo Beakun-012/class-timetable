@@ -7,49 +7,53 @@
   <title>時間割</title>
   <style>
     :root {
-      --bg: #f2ede4;
-      --surface: #f2ede4;
-      --surface-alt: #faf7f2;
-      --line: #d8d0c3;
-      --line-strong: #26231e;
-      --text: #26231e;
-      --muted: #665f54;
-      --faint: #968e82;
-      --today: #1d4ed8;
-      --today-tint: rgba(29, 78, 216, 0.08);
-      --today-selected: rgba(29, 78, 216, 0.14);
-      --selected-tint: rgba(38, 35, 30, 0.05);
-      --due-today: #b91c1c;
-      --due-today-tint: rgba(185, 28, 28, 0.07);
-      --due-today-line: rgba(185, 28, 28, 0.42);
-      --due-tomorrow: #b45309;
-      --due-tomorrow-tint: rgba(180, 83, 9, 0.07);
-      --due-tomorrow-line: rgba(180, 83, 9, 0.42);
-      --changed: #b45309;
-      --note: #15803d;
+      --bg: #e7e4dc;
+      --bg-grad: linear-gradient(180deg, #e5e1d8 0%, #eae7e0 55%, #e4e0d7 100%);
+      --surface: #e7e4dc;
+      --surface-alt: #f0ede6;
+      --line: #cbc6ba;
+      --line-strong: #2c2925;
+      --text: #2c2925;
+      --muted: #676259;
+      --faint: #969085;
+      --today: #2554a6;
+      --today-tint: rgba(37, 84, 166, 0.08);
+      --today-selected: rgba(37, 84, 166, 0.14);
+      --selected-tint: rgba(44, 41, 37, 0.05);
+      --due-today: #a62b2b;
+      --due-today-tint: rgba(166, 43, 43, 0.08);
+      --due-today-line: rgba(166, 43, 43, 0.42);
+      --due-tomorrow: #a35818;
+      --due-tomorrow-tint: rgba(163, 88, 24, 0.08);
+      --due-tomorrow-line: rgba(163, 88, 24, 0.42);
+      --changed: #a35818;
+      --note: #246b42;
+      --fade-rgb: 231, 228, 220;
     }
 
     :root[data-theme="dark"] {
-      --bg: #000000;
-      --surface: #000000;
-      --surface-alt: #0a0a0a;
-      --line: #242424;
-      --line-strong: #d4d4d4;
-      --text: #d4d4d4;
-      --muted: #969696;
-      --faint: #636363;
-      --today: #60a5fa;
-      --today-tint: rgba(96, 165, 250, 0.12);
-      --today-selected: rgba(96, 165, 250, 0.2);
-      --selected-tint: rgba(255, 255, 255, 0.06);
-      --due-today: #f87171;
-      --due-today-tint: rgba(248, 113, 113, 0.11);
-      --due-today-line: rgba(248, 113, 113, 0.48);
-      --due-tomorrow: #fbbf24;
-      --due-tomorrow-tint: rgba(251, 191, 36, 0.11);
-      --due-tomorrow-line: rgba(251, 191, 36, 0.48);
-      --changed: #fbbf24;
-      --note: #4ade80;
+      --bg: #090a0c;
+      --bg-grad: linear-gradient(180deg, #08090b 0%, #0b0d10 55%, #07080a 100%);
+      --surface: #090a0c;
+      --surface-alt: #101216;
+      --line: #23272e;
+      --line-strong: #cfd3da;
+      --text: #cfd3da;
+      --muted: #9399a3;
+      --faint: #616772;
+      --today: #699be8;
+      --today-tint: rgba(105, 155, 232, 0.12);
+      --today-selected: rgba(105, 155, 232, 0.2);
+      --selected-tint: rgba(207, 211, 218, 0.06);
+      --due-today: #e07676;
+      --due-today-tint: rgba(224, 118, 118, 0.11);
+      --due-today-line: rgba(224, 118, 118, 0.46);
+      --due-tomorrow: #d99b4e;
+      --due-tomorrow-tint: rgba(217, 155, 78, 0.11);
+      --due-tomorrow-line: rgba(217, 155, 78, 0.46);
+      --changed: #d99b4e;
+      --note: #5ab882;
+      --fade-rgb: 9, 10, 12;
     }
 
     * {
@@ -67,6 +71,7 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       background: var(--bg);
+      background-image: var(--bg-grad);
       color: var(--text);
       line-height: 1.6;
       padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
@@ -753,12 +758,8 @@
       bottom: 0;
       justify-content: flex-end;
       padding: 6px 4px;
-      background: linear-gradient(to top, var(--bg) 72%, rgba(242, 237, 228, 0));
+      background: linear-gradient(to top, rgb(var(--fade-rgb)) 72%, rgba(var(--fade-rgb), 0));
       pointer-events: none;
-    }
-
-    :root[data-theme="dark"] .due-more-hint {
-      background: linear-gradient(to top, var(--bg) 72%, rgba(0, 0, 0, 0));
     }
 
     .due-more-hint.visible {
@@ -897,7 +898,7 @@
       const THEME_CYCLE = ["auto", "dark", "light"];
 
       let scheduleData = { base: {}, overrides: {} };
-      let noteData = { targetDate: "", explicitDate: "", isAutoNextDay: true, periods: {}, general: "" };
+      let noteData = { byDate: {}, defaultNote: { periods: {}, general: "" }, explicitDates: [] };
       let dueItems = [];
       let doneMap = loadDoneMap();
       let themeMode = loadThemeMode();
@@ -1092,19 +1093,49 @@
         return { base, overrides };
       }
 
+      function ensureDayNoteEntry(map, iso) {
+        if (!map[iso]) {
+          map[iso] = { periods: {}, general: "" };
+        }
+        return map[iso];
+      }
+
       function parseNoteText(text) {
-        let explicitDate = "", general = "";
-        const periods = {};
+        const byDate = {};
+        const defaultNote = { periods: {}, general: "" };
+        const dateSet = new Set();
+        let currentDate = "";
+
         for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
           const line = raw.trim();
           if (!line || line.startsWith("#")) continue;
+
+          const bm = line.match(/^\[(\d{4}-\d{2}-\d{2})\]$/);
+          if (bm && parseISO(bm[1])) {
+            currentDate = bm[1];
+            dateSet.add(currentDate);
+            ensureDayNoteEntry(byDate, currentDate);
+            continue;
+          }
+
           const dm = line.match(/^date\s*[:：]\s*(\d{4}-\d{2}-\d{2})$/i);
-          if (dm && parseISO(dm[1])) { explicitDate = dm[1]; continue; }
+          if (dm && parseISO(dm[1])) {
+            currentDate = dm[1];
+            dateSet.add(currentDate);
+            ensureDayNoteEntry(byDate, currentDate);
+            continue;
+          }
+
+          const target = currentDate ? ensureDayNoteEntry(byDate, currentDate) : defaultNote;
           const pm = line.match(/^(\d+)\s*(?:[（(]?\s*限?\s*[）)]?)?\s*[:：]\s*(.+)$/);
-          if (pm) { periods[parseInt(pm[1], 10)] = pm[2].trim(); continue; }
-          general = general ? `${general} / ${line}` : line;
+          if (pm) {
+            target.periods[parseInt(pm[1], 10)] = pm[2].trim();
+            continue;
+          }
+          target.general = target.general ? `${target.general} / ${line}` : line;
         }
-        return { explicitDate, periods, general };
+
+        return { byDate, defaultNote, explicitDates: Array.from(dateSet) };
       }
 
       function parseSubmissionsText(text) {
@@ -1134,15 +1165,15 @@
         return items;
       }
 
-      function buildNoteRecord(text, baseDate) {
-        const parsed = parseNoteText(text);
-        return {
-          targetDate: parsed.explicitDate || formatISO(addDays(startOfDay(baseDate), 1)),
-          explicitDate: parsed.explicitDate,
-          isAutoNextDay: !parsed.explicitDate,
-          periods: parsed.periods,
-          general: parsed.general
-        };
+      function getNoteForISO(iso, baseDate) {
+        if (noteData.byDate && Object.prototype.hasOwnProperty.call(noteData.byDate, iso)) {
+          return noteData.byDate[iso];
+        }
+        const autoNextISO = formatISO(addDays(startOfDay(baseDate), 1));
+        if (iso === autoNextISO && noteData.defaultNote) {
+          return noteData.defaultNote;
+        }
+        return { periods: {}, general: "" };
       }
 
       function getLatestLoadedMonthLabel() {
@@ -1158,8 +1189,8 @@
           if (dt) monthKeys.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
         }
 
-        if (noteData.explicitDate) {
-          const dt = parseISO(noteData.explicitDate);
+        for (const iso of noteData.explicitDates || []) {
+          const dt = parseISO(iso);
           if (dt) monthKeys.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
         }
 
@@ -1220,14 +1251,14 @@
         });
       }
 
-      function resolveDay(date) {
+      function resolveDay(date, baseDate = new Date()) {
         const iso = formatISO(date);
         const weekday = WEEKDAYS[date.getDay()];
         const base = (scheduleData.base[weekday] || []).map((s) => normalizeSubject(s));
         const ov = scheduleData.overrides[iso];
-        const noteApplies = noteData.targetDate === iso;
-        const pNotes = noteApplies ? noteData.periods : {};
-        const generalNote = noteApplies ? noteData.general : "";
+        const dayNoteRec = getNoteForISO(iso, baseDate);
+        const pNotes = dayNoteRec.periods || {};
+        const generalNote = dayNoteRec.general || "";
 
         let isOff = false, maxPeriod = null, switchedDay = null, pattern = null;
         const memo = ov ? ov.memo : "";
@@ -1321,12 +1352,12 @@
         return btn;
       }
 
-      function renderWeek(todayISO, tomorrowISO) {
+      function renderWeek(todayISO, tomorrowISO, nowDate) {
         const mon = getMonday(selectedDate);
         const sat = addDays(mon, 5);
         weekTitle.textContent = `${mon.getMonth() + 1}/${mon.getDate()}〜${sat.getMonth() + 1}/${sat.getDate()}`;
         const selISO = formatISO(selectedDate);
-        const days = Array.from({ length: 6 }, (_, i) => resolveDay(addDays(mon, i)));
+        const days = Array.from({ length: 6 }, (_, i) => resolveDay(addDays(mon, i), nowDate));
 
         const dueByDate = {};
         for (const item of getVisibleSubmissions(todayISO)) {
@@ -1508,8 +1539,8 @@
         const todayISO = formatISO(todayDate);
         const tomorrowISO = formatISO(addDays(todayDate, 1));
 
-        renderDay(resolveDay(selectedDate), todayISO);
-        renderWeek(todayISO, tomorrowISO);
+        renderDay(resolveDay(selectedDate, now), todayISO);
+        renderWeek(todayISO, tomorrowISO, now);
         renderSubmissions(todayISO, tomorrowISO);
       }
 
@@ -1542,7 +1573,6 @@
         isFetchingData = true;
 
         let hasFailure = false;
-        const today = new Date();
         if (!silentIfUnchanged || !lastRawSnapshot) {
           sourceStatus.textContent = "loading";
         }
@@ -1565,7 +1595,7 @@
           }
 
           if (noteText !== null) {
-            noteData = buildNoteRecord(noteText, today);
+            noteData = parseNoteText(noteText);
           } else {
             hasFailure = true;
           }
