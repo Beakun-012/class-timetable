@@ -7,28 +7,30 @@
   <title>時間割</title>
   <style>
     :root {
-      --bg: #e7e4dc;
-      --bg-grad: linear-gradient(180deg, #e5e1d8 0%, #eae7e0 55%, #e4e0d7 100%);
-      --surface: #e7e4dc;
-      --surface-alt: #f0ede6;
-      --line: #cbc6ba;
-      --line-strong: #2c2925;
-      --text: #2c2925;
-      --muted: #676259;
-      --faint: #969085;
-      --today: #2554a6;
-      --today-tint: rgba(37, 84, 166, 0.08);
-      --today-selected: rgba(37, 84, 166, 0.14);
-      --selected-tint: rgba(44, 41, 37, 0.05);
-      --due-today: #a62b2b;
-      --due-today-tint: rgba(166, 43, 43, 0.08);
-      --due-today-line: rgba(166, 43, 43, 0.42);
-      --due-tomorrow: #a35818;
-      --due-tomorrow-tint: rgba(163, 88, 24, 0.08);
-      --due-tomorrow-line: rgba(163, 88, 24, 0.42);
-      --changed: #a35818;
-      --note: #246b42;
-      --fade-rgb: 231, 228, 220;
+      --bg: #ffffff;
+      --bg-grad: none;
+      --surface: #ffffff;
+      --surface-alt: #f7f7f7;
+      --line: #e2e2e2;
+      --line-strong: #222222;
+      --text: #222222;
+      --muted: #666666;
+      --faint: #9a9a9a;
+      --today: #1d4ed8;
+      --today-tint: rgba(29, 78, 216, 0.07);
+      --today-selected: rgba(29, 78, 216, 0.13);
+      --selected-tint: rgba(34, 34, 34, 0.04);
+      --holiday: #b91c1c;
+      --holiday-tint: rgba(185, 28, 28, 0.05);
+      --due-today: #b91c1c;
+      --due-today-tint: rgba(185, 28, 28, 0.07);
+      --due-today-line: rgba(185, 28, 28, 0.42);
+      --due-tomorrow: #b45309;
+      --due-tomorrow-tint: rgba(180, 83, 9, 0.07);
+      --due-tomorrow-line: rgba(180, 83, 9, 0.42);
+      --changed: #b45309;
+      --note: #15803d;
+      --fade-rgb: 255, 255, 255;
     }
 
     :root[data-theme="dark"] {
@@ -45,6 +47,8 @@
       --today-tint: rgba(105, 155, 232, 0.12);
       --today-selected: rgba(105, 155, 232, 0.2);
       --selected-tint: rgba(207, 211, 218, 0.06);
+      --holiday: #e07676;
+      --holiday-tint: rgba(224, 118, 118, 0.07);
       --due-today: #e07676;
       --due-today-tint: rgba(224, 118, 118, 0.11);
       --due-today-line: rgba(224, 118, 118, 0.46);
@@ -188,6 +192,7 @@
       display: flex;
       align-items: baseline;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .day-title {
@@ -199,10 +204,21 @@
       white-space: nowrap;
     }
 
+    .day-title.is-holiday {
+      color: var(--holiday);
+    }
+
     .today-tag {
       font-size: 12px;
       font-weight: 700;
       color: var(--today);
+      white-space: nowrap;
+    }
+
+    .holiday-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--holiday);
       white-space: nowrap;
     }
 
@@ -408,6 +424,19 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .week th.is-holiday {
+      color: var(--holiday);
+      background: var(--holiday-tint);
+    }
+
+    .week th.is-holiday .th-date-label {
+      color: var(--holiday);
+    }
+
+    .week td.is-holiday {
+      background: var(--holiday-tint);
+    }
+
     .th-inner {
       display: flex;
       flex-direction: column;
@@ -518,6 +547,10 @@
       border-bottom: none;
     }
 
+    .day-card.is-holiday {
+      background: var(--holiday-tint);
+    }
+
     .day-card.is-today {
       background: var(--today-tint);
       border-left-color: var(--today);
@@ -542,6 +575,10 @@
       cursor: pointer;
       font-variant-numeric: tabular-nums;
       min-height: 22px;
+    }
+
+    .day-card-head .is-holiday-label {
+      color: var(--holiday);
     }
 
     .day-card-meta {
@@ -600,6 +637,11 @@
 
     .foot-today {
       color: var(--today);
+      font-weight: 600;
+    }
+
+    .foot-holiday {
+      color: var(--holiday);
       font-weight: 600;
     }
 
@@ -817,6 +859,7 @@
           <div class="day-title-wrap">
             <h1 class="day-title" id="day-heading">-</h1>
             <span class="today-tag" id="day-today-badge" hidden>今日</span>
+            <span class="holiday-tag" id="day-holiday-badge" hidden>休日</span>
           </div>
           <div class="step-btns">
             <button type="button" id="btn-prev" aria-label="前日">‹</button>
@@ -851,6 +894,7 @@
         <div class="week-meta-row">
           <p class="foot-note">
             <span class="foot-today">青: 今日</span>
+            <span class="foot-holiday">赤: 祝休日</span>
             <span>下線: 選択日</span>
             <span class="foot-due-today">赤: 提出当日</span>
             <span class="foot-due-tomorrow">橙: 提出明日</span>
@@ -923,6 +967,7 @@
       const sourceStatus = document.getElementById("source-status");
       const dayHeading = document.getElementById("day-heading");
       const dayTodayBadge = document.getElementById("day-today-badge");
+      const dayHolidayBadge = document.getElementById("day-holiday-badge");
       const dayMemo = document.getElementById("day-memo");
       const dayNote = document.getElementById("day-note");
       const dayReason = document.getElementById("day-reason");
@@ -1048,6 +1093,70 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      // 日本の祝休日判定（固定祝日・ハッピーマンデー・春分/秋分・振替休日）
+      function nthWeekdayOfMonth(year, month, weekday, nth) {
+        const first = new Date(year, month - 1, 1);
+        const diff = (weekday - first.getDay() + 7) % 7;
+        return 1 + diff + (nth - 1) * 7;
+      }
+
+      function getVernalEquinoxDay(year) {
+        if (year <= 2099) {
+          return Math.floor(20.8431 + 0.242194 * (year - 1980)) - Math.floor((year - 1980) / 4);
+        }
+        return 21;
+      }
+
+      function getAutumnEquinoxDay(year) {
+        if (year <= 2099) {
+          return Math.floor(23.2488 + 0.242194 * (year - 1980)) - Math.floor((year - 1980) / 4);
+        }
+        return 23;
+      }
+
+      function getFixedOrMovableHolidayName(date) {
+        const y = date.getFullYear();
+        const m = date.getMonth() + 1;
+        const d = date.getDate();
+        const w = date.getDay();
+
+        if (m === 1 && d === 1) return "元日";
+        if (m === 1 && d === nthWeekdayOfMonth(y, 1, 1, 2)) return "成人の日";
+        if (m === 2 && d === 11) return "建国記念の日";
+        if (m === 2 && d === 23) return "天皇誕生日";
+        if (m === 3 && d === getVernalEquinoxDay(y)) return "春分の日";
+        if (m === 4 && d === 29) return "昭和の日";
+        if (m === 5 && d === 3) return "憲法記念日";
+        if (m === 5 && d === 4) return "みどりの日";
+        if (m === 5 && d === 5) return "こどもの日";
+        if (m === 7 && d === nthWeekdayOfMonth(y, 7, 1, 3)) return "海の日";
+        if (m === 8 && d === 11) return "山の日";
+        if (m === 9 && d === nthWeekdayOfMonth(y, 9, 1, 3)) return "敬老の日";
+        if (m === 9 && d === getAutumnEquinoxDay(y)) return "秋分の日";
+        if (m === 10 && d === nthWeekdayOfMonth(y, 10, 1, 2)) return "スポーツの日";
+        if (m === 11 && d === 3) return "文化の日";
+        if (m === 11 && d === 23) return "勤労感謝の日";
+        if (w === 1) {
+          const prev = addDays(date, -1);
+          if (getFixedOrMovableHolidayName(prev)) return "振替休日";
+        }
+        return "";
+      }
+
+      function getHolidayInfo(date) {
+        const weekday = date.getDay();
+        const holidayName = getFixedOrMovableHolidayName(date);
+        const isSunday = weekday === 0;
+        const isSaturday = weekday === 6;
+        const isHoliday = Boolean(holidayName) || isSunday;
+        return {
+          isHoliday,
+          isSunday,
+          isSaturday,
+          holidayName
+        };
       }
 
       function updateClock() {
@@ -1255,30 +1364,40 @@
       function resolveDay(date, baseDate = new Date()) {
         const iso = formatISO(date);
         const weekday = WEEKDAYS[date.getDay()];
+        const holidayInfo = getHolidayInfo(date);
         const base = (scheduleData.base[weekday] || []).map((s) => normalizeSubject(s));
         const ov = scheduleData.overrides[iso];
         const dayNoteRec = getNoteForISO(iso, baseDate);
         const pNotes = dayNoteRec.periods || {};
         const generalNote = dayNoteRec.general || "";
 
-        let isOff = false, maxPeriod = null, switchedDay = null, pattern = null;
+        let isOff = holidayInfo.isHoliday || (holidayInfo.isSaturday && base.length === 0);
+        let maxPeriod = null, switchedDay = null, pattern = null;
         const memo = ov ? ov.memo : "";
         const pOverrides = {};
 
         if (ov) {
+          isOff = false;
           for (const dir of ov.directives) {
             if (dir === "休み") { isOff = true; continue; }
             const dm = dir.match(/^([月火水木金土日])曜授業$/);
-            if (dm) { switchedDay = dm[1]; continue; }
+            if (dm) { switchedDay = dm[1]; isOff = false; continue; }
             const lm = dir.match(/^(\d+)限まで$/);
-            if (lm) { maxPeriod = parseInt(lm[1], 10); continue; }
+            if (lm) { maxPeriod = parseInt(lm[1], 10); isOff = false; continue; }
             const rm = dir.match(/^(\d+)\s*=\s*(.+)$/);
-            if (rm) { pOverrides[parseInt(rm[1], 10)] = normalizeSubject(rm[2]); continue; }
-            if (isPattern(dir)) pattern = dir.split("-");
+            if (rm) { pOverrides[parseInt(rm[1], 10)] = normalizeSubject(rm[2]); isOff = false; continue; }
+            if (isPattern(dir)) { pattern = dir.split("-"); isOff = false; }
           }
         }
 
-        if (isOff) return { date, iso, weekday, isOff: true, reason: "-", memo, generalNote, periods: [] };
+        if (isOff) {
+          return {
+            date, iso, weekday,
+            isHoliday: holidayInfo.isHoliday,
+            holidayName: holidayInfo.holidayName,
+            isOff: true, reason: "-", memo, generalNote, periods: []
+          };
+        }
 
         const src = switchedDay
           ? (scheduleData.base[switchedDay] || []).map((s) => normalizeSubject(s))
@@ -1297,7 +1416,10 @@
         }
 
         return {
-          date, iso, weekday, isOff: false,
+          date, iso, weekday,
+          isHoliday: holidayInfo.isHoliday,
+          holidayName: holidayInfo.holidayName,
+          isOff: false,
           reason: periods.length === 0 ? "-" : "",
           memo, generalNote, periods
         };
@@ -1305,7 +1427,11 @@
 
       function renderDay(r, todayISO) {
         dayHeading.textContent = formatShort(r.date);
+        dayHeading.classList.toggle("is-holiday", Boolean(r.isHoliday));
         dayTodayBadge.hidden = r.iso !== todayISO;
+        dayHolidayBadge.hidden = !r.isHoliday;
+        dayHolidayBadge.textContent = r.holidayName || "休日";
+
         dayMemo.textContent = r.memo || "";
         dayMemo.style.display = r.memo ? "block" : "none";
 
@@ -1368,12 +1494,13 @@
         weekThead.innerHTML = `<th class="p-col"></th>` + days.map((d) => {
           const cls = [
             "d-col",
+            d.isHoliday ? "is-holiday" : "",
             d.iso === todayISO ? "is-today" : "",
             d.iso === selISO ? "selected" : ""
           ].filter(Boolean).join(" ");
           const todayMark = d.iso === todayISO ? " · 今日" : "";
           return (
-            `<th class="${cls}" data-iso="${d.iso}">` +
+            `<th class="${cls}" data-iso="${d.iso}" title="${escapeHTML(d.holidayName || "")}">` +
               `<div class="th-inner">` +
                 `<span>${d.weekday}${todayMark}</span>` +
                 `<span class="th-date-label">${d.date.getMonth() + 1}/${d.date.getDate()}</span>` +
@@ -1405,6 +1532,7 @@
           tr.innerHTML = `<td class="p-col">${p}</td>`;
           for (const d of days) {
             const td = document.createElement("td");
+            if (d.isHoliday) td.classList.add("is-holiday");
             if (d.iso === todayISO) td.classList.add("is-today");
             if (d.iso === selISO) td.classList.add("selected");
             if (d.isOff || d.periods.length === 0) {
@@ -1430,12 +1558,14 @@
           const isToday = d.iso === todayISO;
           const isSelected = d.iso === selISO;
           const card = document.createElement("div");
-          card.className = `day-card ${isToday ? "is-today" : ""} ${isSelected ? "selected" : ""}`;
+          card.className = `day-card ${d.isHoliday ? "is-holiday" : ""} ${isToday ? "is-today" : ""} ${isSelected ? "selected" : ""}`;
           const head = document.createElement("div");
           head.className = "day-card-head";
           const pill = isToday ? `<span class="today-tag">今日</span>` : "";
+          const holLabel = d.isHoliday ? `<span class="holiday-tag">${escapeHTML(d.holidayName || "休日")}</span>` : "";
           const countLabel = d.isOff || d.periods.length === 0 ? "-" : `${d.periods.length}限`;
-          head.innerHTML = `<span>${formatShort(d.date)}</span><span class="day-card-meta">${pill}<span>${countLabel}</span></span>`;
+          const dateCls = d.isHoliday ? "is-holiday-label" : "";
+          head.innerHTML = `<span class="${dateCls}">${formatShort(d.date)}</span><span class="day-card-meta">${holLabel}${pill}<span>${countLabel}</span></span>`;
           head.addEventListener("click", () => {
             setSelectedDate(d.date);
           });
